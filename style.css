@@ -1,0 +1,396 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --bg-from: #1a1035;
+  --bg-mid:  #0d0d1a;
+  --bg-to:   #050508;
+  --glass-bg: rgba(255, 255, 255, 0.04);
+  --glass-border: rgba(255, 255, 255, 0.13);
+  --glass-glow: rgba(120, 100, 255, 0.1);
+  --purple: #8a6fff;
+  --purple-dim: rgba(130, 100, 255, 0.65);
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font);
+  background: radial-gradient(ellipse at 50% 20%, var(--bg-from) 0%, var(--bg-mid) 55%, var(--bg-to) 100%);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  width: 100%;
+  max-width: 520px;
+  padding: 24px 16px 32px;
+  height: 100dvh;
+}
+
+/* ── Header ── */
+header {
+  text-align: center;
+  flex-shrink: 0;
+}
+
+h1 {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+#subtitle {
+  font-size: 12px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.35);
+  letter-spacing: 0.04em;
+  margin-top: 4px;
+}
+
+/* ── Simulation area ── */
+#simulation-area {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+}
+
+/* ── Glassmorphic jar overlays ── */
+.jar-overlay {
+  position: absolute;
+  border-radius: 6px 6px 20px 20px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    0 0 48px var(--glass-glow),
+    0 2px 32px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.10),
+    inset 1px 0 0 rgba(255, 255, 255, 0.05),
+    inset -1px 0 0 rgba(255, 255, 255, 0.05);
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Thin highlight along the top rim */
+.jar-overlay::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 8%;
+  right: 8%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
+}
+
+.jar-label {
+  position: absolute;
+  top: 10px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.28);
+  pointer-events: none;
+}
+
+/* ── Physics canvas ── */
+#physics-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* ── Controls ── */
+#controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  flex-shrink: 0;
+  width: 100%;
+}
+
+#counters {
+  display: flex;
+  gap: 48px;
+}
+
+.counter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.count-num {
+  font-size: 28px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.88);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.count-label {
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.3);
+}
+
+/* ── Complete button ── */
+#btn-complete {
+  padding: 14px 52px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, rgba(138, 111, 255, 0.72), rgba(80, 60, 200, 0.72));
+  border: 1px solid rgba(160, 130, 255, 0.35);
+  box-shadow:
+    0 0 28px rgba(130, 100, 255, 0.38),
+    0 4px 20px rgba(0, 0, 0, 0.45);
+  color: rgba(255, 255, 255, 0.92);
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: box-shadow 0.2s ease, transform 0.1s ease, opacity 0.2s ease;
+  outline: none;
+}
+
+#btn-complete:not(:disabled):hover {
+  box-shadow:
+    0 0 42px rgba(130, 100, 255, 0.55),
+    0 4px 20px rgba(0, 0, 0, 0.5);
+  transform: translateY(-1px);
+}
+
+#btn-complete:not(:disabled):active {
+  transform: translateY(0);
+  box-shadow:
+    0 0 20px rgba(130, 100, 255, 0.3),
+    0 2px 12px rgba(0, 0, 0, 0.4);
+}
+
+#btn-complete:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ── Celebration overlay ── */
+#celebration {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 5, 8, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  animation: fadeIn 0.4s ease;
+}
+
+#celebration.hidden {
+  display: none;
+}
+
+#celebration-card {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 24px;
+  padding: 40px 48px;
+  text-align: center;
+  box-shadow:
+    0 0 60px rgba(120, 100, 255, 0.18),
+    0 8px 40px rgba(0, 0, 0, 0.5);
+  animation: slideUp 0.4s ease;
+  max-width: 320px;
+}
+
+#celebration-emoji {
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+
+#celebration-card h2 {
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+#celebration-card p {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.45);
+  margin-bottom: 28px;
+  line-height: 1.6;
+}
+
+#btn-reset {
+  padding: 12px 36px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, rgba(138, 111, 255, 0.72), rgba(80, 60, 200, 0.72));
+  border: 1px solid rgba(160, 130, 255, 0.35);
+  box-shadow: 0 0 24px rgba(130, 100, 255, 0.35);
+  color: rgba(255, 255, 255, 0.92);
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: box-shadow 0.2s ease, transform 0.1s ease;
+}
+
+#btn-reset:hover {
+  box-shadow: 0 0 36px rgba(130, 100, 255, 0.5);
+  transform: translateY(-1px);
+}
+
+/* ── Animations ── */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Goal row ── */
+#goal-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: center;
+  width: 100%;
+}
+
+.goal-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.32);
+  user-select: none;
+}
+
+.goal-stepper {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+  padding: 3px;
+}
+
+.step-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.09);
+  color: rgba(255, 255, 255, 0.80);
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+  font-family: var(--font);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.12s;
+  flex-shrink: 0;
+}
+
+.step-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.step-btn:active {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.step-btn:disabled {
+  opacity: 0.28;
+  cursor: not-allowed;
+}
+
+#goal-value {
+  width: 40px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.88);
+  font-variant-numeric: tabular-nums;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: var(--font);
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+#goal-value::-webkit-inner-spin-button,
+#goal-value::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+}
+
+#btn-new-jar {
+  padding: 7px 18px;
+  border-radius: 9999px;
+  background: rgba(138, 111, 255, 0.14);
+  border: 1px solid rgba(138, 111, 255, 0.38);
+  color: rgba(178, 158, 255, 0.92);
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+  white-space: nowrap;
+}
+
+#btn-new-jar:hover {
+  background: rgba(138, 111, 255, 0.26);
+  transform: translateY(-1px);
+}
+
+#btn-new-jar:active {
+  transform: translateY(0);
+  background: rgba(138, 111, 255, 0.18);
+}
+
+/* ── Mobile adjustments ── */
+@media (max-width: 400px) {
+  h1 { font-size: 18px; }
+  #btn-complete { padding: 12px 40px; font-size: 14px; }
+  .count-num { font-size: 24px; }
+}

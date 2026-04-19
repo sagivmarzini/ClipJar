@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClipJar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <header>
+      <h1>ClipJar</h1>
+      <p id="subtitle">Build your streak, one task at a time</p>
+    </header>
+
+    <div id="simulation-area">
+      <!-- Glassmorphic jar visuals (positioned by app.js) -->
+      <div id="jar-today" class="jar-overlay">
+        <span class="jar-label">To Do</span>
+      </div>
+      <div id="jar-progress" class="jar-overlay">
+        <span class="jar-label">Complete</span>
+      </div>
+
+      <!-- Physics canvas — transparent, sits above jar divs -->
+      <canvas id="physics-canvas"></canvas>
+    </div>
+
+    <div id="controls">
+      <div id="goal-row">
+        <span class="goal-label">Goal</span>
+        <div class="goal-stepper">
+          <button class="step-btn" id="btn-goal-dec">−</button>
+          <input type="number" id="goal-value" value="21" min="3" max="60" inputmode="numeric" />
+          <button class="step-btn" id="btn-goal-inc">+</button>
+        </div>
+        <button id="btn-new-jar">New Jar</button>
+      </div>
+      <div id="counters">
+        <div class="counter">
+          <span id="count-today" class="count-num">21</span>
+          <span class="count-label">remaining</span>
+        </div>
+        <div class="counter">
+          <span id="count-progress" class="count-num">0</span>
+          <span class="count-label">completed</span>
+        </div>
+      </div>
+      <button id="btn-complete" disabled>
+        <span id="btn-text">Settling…</span>
+      </button>
+    </div>
+
+    <!-- Celebration overlay -->
+    <div id="celebration" class="hidden">
+      <div id="celebration-card">
+        <div id="celebration-emoji">🎉</div>
+        <h2>Habit Complete!</h2>
+        <p id="celebration-text">You moved all 21 marbles. Incredible focus.</p>
+        <button id="btn-reset">Start Over</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/physics.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
