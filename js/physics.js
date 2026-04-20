@@ -63,18 +63,26 @@ window.PhysicsEngine = (() => {
   }
 
   /**
-   * Spawn N marbles stacked vertically above jar opening, drop them one by one.
-   * No overlap, no spray — gravity pulls them straight down into the jar.
+   * Spawn N marbles stacked vertically in a 3-column diagonal pattern.
+   * Spreads them left-center-right so they cascade naturally without jamming.
    */
   function spawnMarblesFromTop(count, isProgress = false) {
-    const { jarTodayCX, jarProgressCX, jarTopY, marbleRadius: r } = layout;
+    const { jarTodayCX, jarProgressCX, jarTopY, JAR_W, marbleRadius: r } = layout;
     const cx = isProgress ? jarProgressCX : jarTodayCX;
     const label = isProgress ? 'marble-progress' : 'marble-today';
 
     const marbles = [];
     let spawnedCount = 0;
-    const STAGGER_FRAMES = 2;
-    const topY = jarTopY - r - 20; // well above jar opening
+    const STAGGER_FRAMES = 4;
+    const topY = jarTopY - r - 20;
+    const verticalSpacing = 2 * r + 24;
+
+    // Three spawn positions across jar width: left, center, right
+    const spawnPositions = [
+      cx - JAR_W * 0.2,  // left
+      cx,                 // center
+      cx + JAR_W * 0.2,  // right
+    ];
 
     function spawnStep() {
       if (spawnedCount >= count) {
@@ -82,11 +90,10 @@ window.PhysicsEngine = (() => {
         return;
       }
 
-      // Stack vertically: each marble spawns higher than the one below
-      // Spacing: 2*r (diameter) + 2px gap
-      const y = topY - spawnedCount * (2 * r + 2);
-      const marble = createMarble(cx, y, label);
-      Body.setVelocity(marble, { x: 0, y: 0.2 }); // straight down, minimal drift
+      const y = topY - spawnedCount * verticalSpacing;
+      const x = spawnPositions[spawnedCount % 3]; // cycle through positions
+      const marble = createMarble(x, y, label);
+      Body.setVelocity(marble, { x: 0, y: 0.2 });
       World.add(world, marble);
       marbles.push(marble);
       spawnedCount++;
@@ -94,7 +101,6 @@ window.PhysicsEngine = (() => {
 
     Events.on(engine, 'afterUpdate', spawnStep);
 
-    // Spawn first batch immediately
     for (let i = 0; i < Math.min(STAGGER_FRAMES, count); i++) {
       spawnStep();
     }
