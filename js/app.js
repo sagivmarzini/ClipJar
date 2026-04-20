@@ -72,6 +72,14 @@
   const btnGoalDec      = document.getElementById('btn-goal-dec');
   const btnGoalInc      = document.getElementById('btn-goal-inc');
   const btnNewJar       = document.getElementById('btn-new-jar');
+  const btnAdjust       = document.getElementById('btn-adjust');
+  const adjustModal     = document.getElementById('adjust-modal');
+  const adjustValue     = document.getElementById('adjust-value');
+  const adjustLabel     = document.getElementById('adjust-label');
+  const btnAdjustDec    = document.getElementById('btn-adjust-dec');
+  const btnAdjustInc    = document.getElementById('btn-adjust-inc');
+  const btnAdjustConfirm = document.getElementById('btn-adjust-confirm');
+  const btnAdjustCancel = document.getElementById('btn-adjust-cancel');
 
   // ── Layout computation ──────────────────────────────────────────────────────
 
@@ -249,6 +257,86 @@
     if (e.key === 'Enter') goalValueEl.blur();
   });
 
+  // ── Adjust completed ───────────────────────────────────────────────────────
+
+  function openAdjustModal() {
+    adjustValue.value = state.completed;
+    adjustValue.max = state.total;
+    updateAdjustModal();
+    adjustModal.classList.remove('hidden');
+  }
+
+  function updateAdjustModal() {
+    const v = Math.max(0, Math.min(state.total, parseInt(adjustValue.value, 10) || 0));
+    adjustValue.value = v;
+    adjustLabel.textContent = `${v} of ${state.total}`;
+    btnAdjustDec.disabled = v <= 0;
+    btnAdjustInc.disabled = v >= state.total;
+  }
+
+  function closeAdjustModal() {
+    adjustModal.classList.add('hidden');
+  }
+
+  function applyAdjustment() {
+    const newCompleted = Math.max(0, Math.min(state.total, parseInt(adjustValue.value, 10) || 0));
+
+    if (newCompleted === state.completed) {
+      closeAdjustModal();
+      return;
+    }
+
+    // Remove all current marbles
+    PhysicsEngine.removeBodies([
+      ...state.todayMarbles,
+      ...state.progressMarbles,
+    ]);
+
+    // Update state
+    state.completed = newCompleted;
+    state.remaining = state.total - state.completed;
+    state.todayMarbles = [];
+    state.progressMarbles = [];
+
+    // Respawn marbles from top with staggered drop
+    state.progressMarbles = PhysicsEngine.spawnMarblesFromTop(state.completed, true);
+    state.todayMarbles = PhysicsEngine.spawnMarblesFromTop(state.remaining, false);
+
+    updateCounters();
+    saveState();
+    closeAdjustModal();
+  }
+
+  btnAdjust.addEventListener('click', () => {
+    if (state.isSettled && !state.isTransferring) {
+      openAdjustModal();
+    }
+  });
+
+  btnAdjustDec.addEventListener('click', () => {
+    const v = parseInt(adjustValue.value, 10) || 0;
+    if (v > 0) {
+      adjustValue.value = v - 1;
+      updateAdjustModal();
+    }
+  });
+
+  btnAdjustInc.addEventListener('click', () => {
+    const v = parseInt(adjustValue.value, 10) || 0;
+    if (v < state.total) {
+      adjustValue.value = v + 1;
+      updateAdjustModal();
+    }
+  });
+
+  adjustValue.addEventListener('input', updateAdjustModal);
+
+  btnAdjustConfirm.addEventListener('click', applyAdjustment);
+
+  btnAdjustCancel.addEventListener('click', closeAdjustModal);
+
+  // ── New jar ─────────────────────────────────────────────────────────────────
+
   btnNewJar.addEventListener('click', () => {
     AudioEngine.resume();
     celebration.classList.add('hidden');
@@ -281,7 +369,7 @@
     PhysicsEngine.updateLayout(newLayout);
 
     const engine = PhysicsEngine.getEngine();
-    state.todayMarbles = PhysicsEngine.spawnMarbles(state.total);
+    state.todayMarbles = PhysicsEngine.spawnMarblesFromTop(state.total, false);
     startSettledPoll(engine);
   });
 
@@ -318,13 +406,14 @@
 
     // Re-spawn with same count and layout
     const engine = PhysicsEngine.getEngine();
-    state.todayMarbles = PhysicsEngine.spawnMarbles(state.total);
+    state.todayMarbles = PhysicsEngine.spawnMarblesFromTop(state.total, false);
     startSettledPoll(engine);
   });
 
   // ── Boot sequence ───────────────────────────────────────────────────────────
 
   function boot() {
+    loadState();
     updateGoalDisplay();
     const layout = computeLayout(state.total);
     positionJarOverlays(layout);
@@ -333,7 +422,8 @@
 
     const { engine, runner } = PhysicsEngine.init(layout, onMarbleLanded);
 
-    state.todayMarbles = PhysicsEngine.spawnMarbles(state.total);
+    state.progressMarbles = PhysicsEngine.spawnMarblesFromTop(state.completed, true);
+    state.todayMarbles = PhysicsEngine.spawnMarblesFromTop(state.total - state.completed, false);
 
     // getAllBodies for renderer — walls + marbles
     function getMarbles() {

@@ -63,14 +63,56 @@ window.PhysicsEngine = (() => {
   }
 
   /**
-   * Spawn N marbles hex-packed inside the Today jar, starting from the bottom
+   * Spawn N marbles stacked vertically above jar opening, drop them one by one.
+   * No overlap, no spray — gravity pulls them straight down into the jar.
+   */
+  function spawnMarblesFromTop(count, isProgress = false) {
+    const { jarTodayCX, jarProgressCX, jarTopY, marbleRadius: r } = layout;
+    const cx = isProgress ? jarProgressCX : jarTodayCX;
+    const label = isProgress ? 'marble-progress' : 'marble-today';
+
+    const marbles = [];
+    let spawnedCount = 0;
+    const STAGGER_FRAMES = 2;
+    const topY = jarTopY - r - 20; // well above jar opening
+
+    function spawnStep() {
+      if (spawnedCount >= count) {
+        Events.off(engine, 'afterUpdate', spawnStep);
+        return;
+      }
+
+      // Stack vertically: each marble spawns higher than the one below
+      // Spacing: 2*r (diameter) + 2px gap
+      const y = topY - spawnedCount * (2 * r + 2);
+      const marble = createMarble(cx, y, label);
+      Body.setVelocity(marble, { x: 0, y: 0.2 }); // straight down, minimal drift
+      World.add(world, marble);
+      marbles.push(marble);
+      spawnedCount++;
+    }
+
+    Events.on(engine, 'afterUpdate', spawnStep);
+
+    // Spawn first batch immediately
+    for (let i = 0; i < Math.min(STAGGER_FRAMES, count); i++) {
+      spawnStep();
+    }
+
+    return marbles;
+  }
+
+  /**
+   * Spawn N marbles hex-packed inside a jar, starting from the bottom
    * and working upward. Marbles that don't fit inside the jar overflow above the
    * opening and fall in naturally. Using a 2-pixel gap between circles prevents
    * any initial overlap, so collision resolution never needs to push them apart
    * and the "jitter" artefact is eliminated.
    */
-  function spawnMarbles(count) {
-    const { jarTodayCX, jarTopY, JAR_W, JAR_H, marbleRadius: r } = layout;
+  function spawnMarbles(count, isProgress = false) {
+    const { jarTodayCX, jarProgressCX, jarTopY, JAR_W, JAR_H, marbleRadius: r } = layout;
+    const cx = isProgress ? jarProgressCX : jarTodayCX;
+    const label = isProgress ? 'marble-progress' : 'marble-today';
 
     const gap      = 2;                          // px between marble surfaces
     const colStep  = 2 * r + gap;               // center-to-center horizontal
@@ -82,7 +124,7 @@ window.PhysicsEngine = (() => {
 
     // Left edge of the column grid (centered in jar)
     const gridW  = (cols - 1) * colStep;
-    const startX = jarTodayCX - gridW / 2;
+    const startX = cx - gridW / 2;
 
     // Lowest valid marble center — sits just above the floor
     const floorY = jarTopY + JAR_H - r - 3;
@@ -98,10 +140,10 @@ window.PhysicsEngine = (() => {
 
       // Hex-offset on odd rows can push the last marble slightly out of bounds;
       // clamp it back inside the jar walls.
-      const clampedX = Math.max(jarTodayCX - JAR_W / 2 + r,
-                        Math.min(jarTodayCX + JAR_W / 2 - r, x));
+      const clampedX = Math.max(cx - JAR_W / 2 + r,
+                        Math.min(cx + JAR_W / 2 - r, x));
 
-      marbles.push(createMarble(clampedX, y, 'marble-today'));
+      marbles.push(createMarble(clampedX, y, label));
     }
 
     World.add(world, marbles);
@@ -210,7 +252,89 @@ window.PhysicsEngine = (() => {
       if (isValidLanding) {
         transit.label = 'marble-progress';
         Events.off(engine, 'collisionStart', _landingHandler);
-        if (onMarbleLanded) onMarbleLanded(transit);
+        if (transit.skipCounterUpdate) {
+          // Adjust-launched marble: just mark it settled, don't update counters
+          delete transit.skipCounterUpdate;
+        } else if (onMarbleLanded) {
+          onMarbleLanded(transit);
+        }
+        return;
+      }
+    }
+  }
+
+  /**
+   * Launch marble to a specific jar (today or progress).
+   * Used by the adjust completed feature.
+   */
+  function launchMarbleToJar(marble, destination) {
+    if (destination === 'progress') {
+      return launchMarble(marble);
+    } else if (destination === 'today') {
+      // Reverse launch: from progress back to today
+      const { jarTodayCX, jarTopY, JAR_W, JAR_H, marbleRadius: r } = layout;
+
+      const x0 = marble.position.x;
+      const y0 = marble.position.y;
+
+      const xT = jarTodayCX + (Math.random() - 0.5) * JAR_W * 0.3;
+      const yT = jarTopY + r * 2;
+
+      const xC = (x0 + xT) / 2;
+      const yC = jarTopY - Math.max(70, JAR_H * 0.15);
+
+      Body.setStatic(marble, true);
+      marble.label = 'marble-transit-arc';
+
+      const FRAMES = 58;
+      let frame = 0;
+
+      function arcStep() {
+        frame++;
+
+        if (frame >= FRAMES) {
+          Events.off(engine, 'afterUpdate', arcStep);
+          Body.setPosition(marble, { x: xT, y: yT });
+          Body.setStatic(marble, false);
+          Body.setVelocity(marble, { x: (Math.random() - 0.5) * 0.6, y: 1.5 });
+          marble.label = 'marble-today-falling';
+          Events.on(engine, 'collisionStart', _reverseMarbleLandingHandler);
+          return;
+        }
+
+        const t  = frame / FRAMES;
+        const s  = t * t * (3 - 2 * t);
+        const ms = 1 - s;
+
+        const bx = ms * ms * x0 + 2 * ms * s * xC + s * s * xT;
+        const by = ms * ms * y0 + 2 * ms * s * yC + s * s * yT;
+
+        Body.setPosition(marble, { x: bx, y: by });
+        Body.setAngle(marble, frame * 0.07);
+      }
+
+      Events.on(engine, 'afterUpdate', arcStep);
+      return marble;
+    }
+  }
+
+  function _reverseMarbleLandingHandler(event) {
+    for (const pair of event.pairs) {
+      const { bodyA, bodyB } = pair;
+      const transit = bodyA.label === 'marble-today-falling' ? bodyA
+                    : bodyB.label === 'marble-today-falling' ? bodyB
+                    : null;
+      if (!transit) continue;
+
+      const other = transit === bodyA ? bodyB : bodyA;
+      const isValidLanding =
+        (other.label && other.label.startsWith('wall-today')) ||
+        other.label === 'marble-today';
+
+      if (isValidLanding) {
+        transit.label = 'marble-today';
+        Events.off(engine, 'collisionStart', _reverseMarbleLandingHandler);
+        delete transit.skipCounterUpdate;
         return;
       }
     }
@@ -233,10 +357,12 @@ window.PhysicsEngine = (() => {
   return {
     init,
     spawnMarbles,
+    spawnMarblesFromTop,
     checkSettled,
     resetSettled,
     getTopmostMarble,
     launchMarble,
+    launchMarbleToJar,
     removeBodies,
     updateLayout,
     getEngine,

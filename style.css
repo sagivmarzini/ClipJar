@@ -6,14 +6,14 @@
 
 :root {
   --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  --bg-from: #1a1035;
-  --bg-mid:  #0d0d1a;
-  --bg-to:   #050508;
-  --glass-bg: rgba(255, 255, 255, 0.04);
-  --glass-border: rgba(255, 255, 255, 0.13);
-  --glass-glow: rgba(120, 100, 255, 0.1);
-  --purple: #8a6fff;
-  --purple-dim: rgba(130, 100, 255, 0.65);
+  --bg: #0f1419;
+  --surface: rgba(255, 255, 255, 0.03);
+  --border: rgba(255, 255, 255, 0.08);
+  --text-primary: rgba(255, 255, 255, 0.88);
+  --text-secondary: rgba(255, 255, 255, 0.48);
+  --text-muted: rgba(255, 255, 255, 0.24);
+  --accent: #6366f1;
+  --accent-dim: rgba(99, 102, 241, 0.5);
 }
 
 html, body {
@@ -23,8 +23,8 @@ html, body {
 
 body {
   font-family: var(--font);
-  background: radial-gradient(ellipse at 50% 20%, var(--bg-from) 0%, var(--bg-mid) 55%, var(--bg-to) 100%);
-  color: #fff;
+  background: var(--bg);
+  color: var(--text-primary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -50,18 +50,18 @@ header {
 }
 
 h1 {
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 600;
-  letter-spacing: 0.06em;
-  color: rgba(255, 255, 255, 0.92);
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
 }
 
 #subtitle {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 400;
-  color: rgba(255, 255, 255, 0.35);
-  letter-spacing: 0.04em;
-  margin-top: 4px;
+  color: var(--text-secondary);
+  letter-spacing: 0.01em;
+  margin-top: 6px;
 }
 
 /* ── Simulation area ── */
@@ -72,46 +72,40 @@ h1 {
   min-height: 0;
 }
 
-/* ── Glassmorphic jar overlays ── */
+/* ── Jar overlays ── */
 .jar-overlay {
   position: absolute;
-  border-radius: 6px 6px 20px 20px;
-  background: var(--glass-bg);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid var(--glass-border);
-  box-shadow:
-    0 0 48px var(--glass-glow),
-    0 2px 32px rgba(0, 0, 0, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.10),
-    inset 1px 0 0 rgba(255, 255, 255, 0.05),
-    inset -1px 0 0 rgba(255, 255, 255, 0.05);
+  border-radius: 12px 12px 24px 24px;
+  background: var(--surface);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
   pointer-events: none;
   overflow: hidden;
 }
 
-/* Thin highlight along the top rim */
 .jar-overlay::before {
   content: '';
   position: absolute;
   top: 0;
-  left: 8%;
-  right: 8%;
+  left: 10%;
+  right: 10%;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .jar-label {
   position: absolute;
-  top: 10px;
+  top: 12px;
   left: 0;
   right: 0;
   text-align: center;
   font-size: 10px;
   font-weight: 500;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.28);
+  color: var(--text-muted);
   pointer-events: none;
 }
 
@@ -145,93 +139,107 @@ h1 {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
 }
 
 .count-num {
-  font-size: 28px;
+  font-size: 32px;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.88);
+  color: var(--text-primary);
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 
 .count-label {
-  font-size: 10px;
-  font-weight: 400;
-  letter-spacing: 0.1em;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.3);
+  color: var(--text-muted);
 }
 
-/* ── Complete button ── */
-#btn-complete {
-  padding: 14px 52px;
-  border-radius: 9999px;
-  background: linear-gradient(135deg, rgba(138, 111, 255, 0.72), rgba(80, 60, 200, 0.72));
-  border: 1px solid rgba(160, 130, 255, 0.35);
-  box-shadow:
-    0 0 28px rgba(130, 100, 255, 0.38),
-    0 4px 20px rgba(0, 0, 0, 0.45);
-  color: rgba(255, 255, 255, 0.92);
+/* ── Buttons ── */
+#btn-complete,
+#btn-reset,
+#btn-adjust,
+#btn-adjust-confirm,
+#btn-adjust-cancel {
+  padding: 12px 48px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--accent);
+  color: white;
   font-family: var(--font);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 500;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   cursor: pointer;
-  transition: box-shadow 0.2s ease, transform 0.1s ease, opacity 0.2s ease;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
   outline: none;
 }
 
-#btn-complete:not(:disabled):hover {
-  box-shadow:
-    0 0 42px rgba(130, 100, 255, 0.55),
-    0 4px 20px rgba(0, 0, 0, 0.5);
+#btn-complete:not(:disabled):hover,
+#btn-reset:hover,
+#btn-adjust:hover,
+#btn-adjust-confirm:hover {
+  background: #7c3aed;
   transform: translateY(-1px);
 }
 
-#btn-complete:not(:disabled):active {
+#btn-complete:not(:disabled):active,
+#btn-reset:active,
+#btn-adjust:active,
+#btn-adjust-confirm:active {
   transform: translateY(0);
-  box-shadow:
-    0 0 20px rgba(130, 100, 255, 0.3),
-    0 2px 12px rgba(0, 0, 0, 0.4);
 }
 
 #btn-complete:disabled {
-  opacity: 0.38;
+  opacity: 0.4;
   cursor: not-allowed;
   transform: none;
 }
 
+.secondary-btn {
+  background: transparent !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text-secondary) !important;
+}
+
+.secondary-btn:hover {
+  background: var(--surface) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+
 /* ── Celebration overlay ── */
-#celebration {
+#celebration,
+#adjust-modal {
   position: fixed;
   inset: 0;
-  background: rgba(5, 5, 8, 0.75);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(15, 20, 25, 0.8);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 100;
-  animation: fadeIn 0.4s ease;
+  animation: fadeIn 0.3s ease;
 }
 
-#celebration.hidden {
+#celebration.hidden,
+#adjust-modal.hidden {
   display: none;
 }
 
-#celebration-card {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 24px;
+#celebration-card,
+#adjust-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
   padding: 40px 48px;
   text-align: center;
-  box-shadow:
-    0 0 60px rgba(120, 100, 255, 0.18),
-    0 8px 40px rgba(0, 0, 0, 0.5);
-  animation: slideUp 0.4s ease;
-  max-width: 320px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+  animation: slideUp 0.3s ease;
+  max-width: 340px;
 }
 
 #celebration-emoji {
@@ -239,49 +247,111 @@ h1 {
   margin-bottom: 16px;
 }
 
-#celebration-card h2 {
-  font-size: 22px;
+#celebration-card h2,
+#adjust-card h2 {
+  font-size: 20px;
   font-weight: 600;
   margin-bottom: 8px;
-  color: rgba(255, 255, 255, 0.92);
+  color: var(--text-primary);
 }
 
-#celebration-card p {
-  font-size: 14px;
-  color: rgba(255, 255, 255, 0.45);
-  margin-bottom: 28px;
+#celebration-card p,
+#adjust-card p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 24px;
   line-height: 1.6;
 }
 
-#btn-reset {
-  padding: 12px 36px;
-  border-radius: 9999px;
-  background: linear-gradient(135deg, rgba(138, 111, 255, 0.72), rgba(80, 60, 200, 0.72));
-  border: 1px solid rgba(160, 130, 255, 0.35);
-  box-shadow: 0 0 24px rgba(130, 100, 255, 0.35);
-  color: rgba(255, 255, 255, 0.92);
-  font-family: var(--font);
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
+#btn-reset,
+#btn-adjust-confirm {
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+#btn-adjust-cancel {
+  width: 100%;
+}
+
+/* ── Adjust modal specific ── */
+.adjust-control {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.adjust-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 2px;
+}
+
+.adjust-step-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 18px;
   cursor: pointer;
-  transition: box-shadow 0.2s ease, transform 0.1s ease;
+  font-family: var(--font);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.12s;
+  flex-shrink: 0;
 }
 
-#btn-reset:hover {
-  box-shadow: 0 0 36px rgba(130, 100, 255, 0.5);
-  transform: translateY(-1px);
+.adjust-step-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
 }
 
-/* ── Animations ── */
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+.adjust-step-btn:active {
+  background: rgba(255, 255, 255, 0.06);
 }
 
-@keyframes slideUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to   { opacity: 1; transform: translateY(0); }
+.adjust-step-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+#adjust-value {
+  width: 60px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: var(--font);
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+#adjust-value::-webkit-inner-spin-button,
+#adjust-value::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+}
+
+.adjust-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.adjust-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 /* ── Goal row ── */
@@ -296,9 +366,9 @@ h1 {
 .goal-label {
   font-size: 11px;
   font-weight: 500;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.32);
+  color: var(--text-muted);
   user-select: none;
 }
 
@@ -306,20 +376,20 @@ h1 {
   display: flex;
   align-items: center;
   gap: 0;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 9999px;
-  padding: 3px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 2px;
 }
 
 .step-btn {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
   border: none;
-  background: rgba(255, 255, 255, 0.09);
-  color: rgba(255, 255, 255, 0.80);
-  font-size: 17px;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 16px;
   line-height: 1;
   cursor: pointer;
   font-family: var(--font);
@@ -331,24 +401,24 @@ h1 {
 }
 
 .step-btn:hover {
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .step-btn:active {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .step-btn:disabled {
-  opacity: 0.28;
+  opacity: 0.3;
   cursor: not-allowed;
 }
 
 #goal-value {
-  width: 40px;
+  width: 48px;
   text-align: center;
   font-size: 15px;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.88);
+  color: var(--text-primary);
   font-variant-numeric: tabular-nums;
   background: transparent;
   border: none;
@@ -364,33 +434,45 @@ h1 {
 }
 
 #btn-new-jar {
-  padding: 7px 18px;
-  border-radius: 9999px;
-  background: rgba(138, 111, 255, 0.14);
-  border: 1px solid rgba(138, 111, 255, 0.38);
-  color: rgba(178, 158, 255, 0.92);
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
   font-family: var(--font);
   font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   cursor: pointer;
   transition: background 0.15s, transform 0.1s;
   white-space: nowrap;
 }
 
 #btn-new-jar:hover {
-  background: rgba(138, 111, 255, 0.26);
+  background: var(--surface);
   transform: translateY(-1px);
 }
 
 #btn-new-jar:active {
   transform: translateY(0);
-  background: rgba(138, 111, 255, 0.18);
+}
+
+/* ── Animations ── */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 /* ── Mobile adjustments ── */
 @media (max-width: 400px) {
   h1 { font-size: 18px; }
-  #btn-complete { padding: 12px 40px; font-size: 14px; }
-  .count-num { font-size: 24px; }
+  #counters { gap: 32px; }
+  .count-num { font-size: 28px; }
+  #celebration-card,
+  #adjust-card { padding: 32px 28px; }
 }

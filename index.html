@@ -53,6 +53,7 @@
       <button id="btn-complete" disabled>
         <span id="btn-text">Settling…</span>
       </button>
+      <button id="btn-adjust" class="secondary-btn">Adjust Progress</button>
     </div>
 
     <!-- Celebration overlay -->
@@ -62,6 +63,26 @@
         <h2>Habit Complete!</h2>
         <p id="celebration-text">You moved all 21 marbles. Incredible focus.</p>
         <button id="btn-reset">Start Over</button>
+      </div>
+    </div>
+
+    <!-- Adjust completed modal -->
+    <div id="adjust-modal" class="hidden">
+      <div id="adjust-card">
+        <h2>Already Done Some?</h2>
+        <p>Tell us how many you've completed, and we'll move them for you.</p>
+        <div class="adjust-control">
+          <div class="adjust-stepper">
+            <button class="adjust-step-btn" id="btn-adjust-dec">−</button>
+            <input type="number" id="adjust-value" value="0" min="0" max="60" />
+            <button class="adjust-step-btn" id="btn-adjust-inc">+</button>
+          </div>
+          <span class="adjust-label" id="adjust-label">0 of 21</span>
+        </div>
+        <div class="adjust-actions">
+          <button id="btn-adjust-confirm">Apply</button>
+          <button id="btn-adjust-cancel" class="secondary-btn">Cancel</button>
+        </div>
       </div>
     </div>
   </div>
