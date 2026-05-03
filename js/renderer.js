@@ -1,6 +1,6 @@
 /**
  * Renderer — custom canvas draw loop using Matter.js afterUpdate event.
- * Draws crisp pastel marbles (Duolingo-style, no blurs or gradients).
+ * Draws modern glass marbles: opaque pastel base, gradient specular, subtle bottom reflection.
  * Exports to window.Renderer.
  */
 window.Renderer = (() => {
@@ -59,34 +59,52 @@ window.Renderer = (() => {
   function _drawMarble(x, y, r, id) {
     const ctx = _ctx;
     const [cr, cg, cb] = _colorForId(id);
-    const alpha = 0.58;
+    const lt = (c, a) => Math.min(255, c + a);
+    const dk = (c, f) => Math.round(c * f);
 
-    // Radial gradient: lighter off-centre highlight fading to a deeper edge
-    const grad = ctx.createRadialGradient(
-      x - r * 0.28, y - r * 0.28, r * 0.05,
-      x, y, r
-    );
-    grad.addColorStop(0, `rgba(${Math.min(255, cr + 50)}, ${Math.min(255, cg + 50)}, ${Math.min(255, cb + 50)}, ${alpha})`);
-    grad.addColorStop(1, `rgba(${Math.round(cr * 0.70)}, ${Math.round(cg * 0.70)}, ${Math.round(cb * 0.70)}, ${alpha})`);
+    // Base: solid pastel sphere with gentle depth — opaque enough to feel real
+    {
+      const g = ctx.createRadialGradient(x - r * 0.20, y - r * 0.22, 0, x, y, r);
+      g.addColorStop(0,    `rgba(${lt(cr,48)},${lt(cg,48)},${lt(cb,48)},0.92)`);
+      g.addColorStop(0.55, `rgba(${cr},${cg},${cb},0.88)`);
+      g.addColorStop(1,    `rgba(${dk(cr,0.70)},${dk(cg,0.70)},${dk(cb,0.70)},0.94)`);
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
+    }
 
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fillStyle = grad;
-    ctx.fill();
+    // Specular highlight: gradient blob (not a solid circle) — this is what makes glass vs plastic
+    {
+      const hx = x - r * 0.26, hy = y - r * 0.28, hr = r * 0.38;
+      const g = ctx.createRadialGradient(hx, hy, 0, hx, hy, hr);
+      g.addColorStop(0,    `rgba(255,255,255,0.82)`);
+      g.addColorStop(0.42, `rgba(255,255,255,0.38)`);
+      g.addColorStop(0.78, `rgba(255,255,255,0.08)`);
+      g.addColorStop(1,    `rgba(255,255,255,0)`);
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
+    }
 
-    // White shine spot — glass highlight
-    const hx = x - r * 0.28;
-    const hy = y - r * 0.30;
-    const hr = r * 0.22;
-    ctx.beginPath();
-    ctx.arc(hx, hy, hr, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.70)';
-    ctx.fill();
+    // Sparkle: tiny bright dot for the "designed glass" sparkle
+    {
+      const hx = x - r * 0.36, hy = y - r * 0.42, hr = r * 0.10;
+      const g = ctx.createRadialGradient(hx, hy, 0, hx, hy, hr);
+      g.addColorStop(0,   `rgba(255,255,255,1)`);
+      g.addColorStop(0.5, `rgba(255,255,255,0.55)`);
+      g.addColorStop(1,   `rgba(255,255,255,0)`);
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
+    }
 
-    // Thin translucent rim
+    // Bottom reflection: subtle hint of light bouncing back — distinguishes glass from plastic
+    {
+      const hx = x + r * 0.08, hy = y + r * 0.58, hr = r * 0.28;
+      const g = ctx.createRadialGradient(hx, hy, 0, hx, hy, hr);
+      g.addColorStop(0,   `rgba(255,255,255,0.22)`);
+      g.addColorStop(1,   `rgba(255,255,255,0)`);
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
+    }
+
+    // Thin rim stroke
     ctx.beginPath();
     ctx.arc(x, y, r - 0.75, 0, Math.PI * 2);
-    ctx.strokeStyle = `rgba(${Math.round(cr * 0.75)}, ${Math.round(cg * 0.75)}, ${Math.round(cb * 0.75)}, 0.45)`;
+    ctx.strokeStyle = `rgba(${dk(cr,0.62)},${dk(cg,0.62)},${dk(cb,0.62)},0.55)`;
     ctx.lineWidth = 1.2;
     ctx.stroke();
   }
